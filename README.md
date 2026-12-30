@@ -23,6 +23,36 @@ The command writes:
 - `summary.json`: delivery, drop, latency, and hop metrics
 - `run_manifest.json`: seed, topology label, and simulation limitations
 
+## Import a synthetic topology
+
+Save a UTF-8 JSON object as `pair.json`:
+
+```json
+{
+  "topology_label": "synthetic-pair",
+  "links": [
+    {"source": "a", "target": "b", "delivery_probability": 1, "latency_ms": 3.5}
+  ]
+}
+```
+
+```python
+from iot_mesh_resilience import load_topology, simulate
+from iot_mesh_resilience.artifacts import write_artifacts
+
+network = load_topology("pair.json")
+write_artifacts(simulate(network, "a", "b", packets=10), "runs/pair")
+```
+
+Each directed pair must be unique. Use non-blank endpoint names, a probability
+from 0 to 1 inclusive and a positive latency in milliseconds. Both numbers
+must be finite. The optional boolean `enabled` defaults to true. Unsupported
+fields are rejected; link errors include a zero-based index.
+
+The label defaults to `synthetic` and appears as `data_source` in the run
+manifest. A label describes the input, not a calibration: in this example
+every transmission succeeds and takes 3.5 ms by assumption, not measurement.
+
 ## Model
 
 Each directed link has:
@@ -44,7 +74,7 @@ See [docs/modeling.md](docs/modeling.md) for assumptions and limits.
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) and [ROADMAP.md](ROADMAP.md). Good extensions include topology import, protocol-specific link models, energy accounting, and visual replay—provided their assumptions are documented.
+See [CONTRIBUTING.md](CONTRIBUTING.md) and [ROADMAP.md](ROADMAP.md). Good extensions include protocol-specific link models, energy accounting, and visual replay—provided their assumptions are documented.
 
 ## Scope limits
 
